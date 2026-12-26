@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Training {
+  id                 String            @id @default(uuid()) @db.Uuid
+  trainingName       String
+  trainerName        String
+  location           String
+  description        String?
+  startDateTime      DateTime
+  endDateTime        DateTime
+  token              String?           @unique
+  trainingType       String            @default("SINGLE")
+  numberOfDays       Int?
+  manuallyStopped    Boolean           @default(false)
+  attendanceOpenedAt DateTime?
+  stoppedAt          DateTime?
+  createdById        String?           @db.Uuid
+  createdBy          User?             @relation(fields: [createdById], references: [id])
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  sessions           TrainingSession[]
+  attendances        Attendance[]
+  nominations        Nomination[]
+}
+
+model TrainingSession {
+  id                 String       @id @default(uuid()) @db.Uuid
+  trainingId         String       @db.Uuid
+  sessionDate        DateTime
+  startDateTime      DateTime
+  endDateTime        DateTime
+  dayNumber          Int
+  token              String       @unique
+  attendanceOpenedAt DateTime?
+  manuallyStopped    Boolean      @default(false)
+  stoppedAt          DateTime?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+  training           Training     @relation(fields: [trainingId], references: [id], onDelete: Cascade)
+  attendances        Attendance[]
+}
+
+model Attendance {
+  id           String           @id @default(uuid()) @db.Uuid
+  trainingId   String           @db.Uuid
+  sessionId    String?          @db.Uuid
+  training     Training         @relation(fields: [trainingId], references: [id], onDelete: Cascade)
+  session      TrainingSession? @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  employeeId   String
+  employeeName String
+  ipAddress    String?
+  submittedAt  DateTime         @default(now())
+
+  @@unique([trainingId, sessionId, employeeId])
+}
+
+model Nomination {
+  id           String   @id @default(uuid()) @db.Uuid
+  trainingId   String   @db.Uuid
+  training     Training @relation(fields: [trainingId], references: [id], onDelete: Cascade)
+  employeeId   String
+  employeeName String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([trainingId, employeeId])
+}
+
+model User {
+  id                String     @id @default(uuid()) @db.Uuid
+  username          String     @unique
+  passwordHash      String
+  role              UserRole   @default(ADMIN)
+  status            UserStatus @default(PENDING)
+  resetToken        String?    @unique
+  resetTokenExpires DateTime?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+  trainings         Training[]
+
+  @@map("users")
+}
+
+enum UserRole {
+  MASTER_ADMIN
+  ADMIN
+}
+
+enum UserStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}

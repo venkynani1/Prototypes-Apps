@@ -1,0 +1,164 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Crazy Circuit — tokens
+   Deep navy arena, electric cyan current, neon purple, volt yellow,
+   electric green success, metallic gold for champions.
+------------------------------------------------------------------ */
+:root {
+  --void: #060a19;
+  --deep: #0a1128;
+  --panel: rgba(16, 26, 58, 0.62);
+  --panel-solid: #101a3a;
+  --line: rgba(120, 170, 255, 0.16);
+  --line-strong: rgba(34, 230, 255, 0.45);
+  --text: #e8f1ff;
+  --muted: #8ea0c8;
+  --cyan: #22e6ff;
+  --violet: #a46bff;
+  --volt: #ffe14d;
+  --spark: #39ff88;
+  --gold: #f6c453;
+  --gold-deep: #b9822a;
+  --silver: #cfd8e6;
+  --bronze: #d58a52;
+  --danger: #ff4d6d;
+}
+
+@theme inline {
+  --color-void: var(--void);
+  --color-deep: var(--deep);
+  --color-panel: var(--panel);
+  --color-panel-solid: var(--panel-solid);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-cyan: var(--cyan);
+  --color-violet: var(--violet);
+  --color-volt: var(--volt);
+  --color-spark: var(--spark);
+  --color-gold: var(--gold);
+  --color-silver: var(--silver);
+  --color-bronze: var(--bronze);
+  --color-danger: var(--danger);
+  --font-display: "Orbitron", "Rajdhani", system-ui, sans-serif;
+  --font-sans: "Rajdhani", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--void);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Soft arena lighting behind every page */
+.arena-bg {
+  background:
+    radial-gradient(1200px 600px at 12% -10%, rgba(164, 107, 255, 0.16), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(34, 230, 255, 0.12), transparent 60%),
+    var(--void);
+}
+
+.glass {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.glow-cyan {
+  text-shadow: 0 0 18px rgba(34, 230, 255, 0.55);
+}
+.glow-gold {
+  text-shadow: 0 0 22px rgba(246, 196, 83, 0.7), 0 0 60px rgba(246, 196, 83, 0.35);
+}
+.glow-violet {
+  text-shadow: 0 0 18px rgba(164, 107, 255, 0.6);
+}
+
+.text-gold-metal {
+  background: linear-gradient(180deg, #fff3c4 0%, #f6c453 45%, #b9822a 75%, #ffe7a3 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* number inputs without spinners in the score table */
+.score-input::-webkit-outer-spin-button,
+.score-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.score-input {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+/* Circuit trace animation (projector) */
+@keyframes trace {
+  from {
+    stroke-dashoffset: var(--trace-len, 600);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.trace-path {
+  stroke-dasharray: var(--trace-len, 600);
+  animation: trace 3.6s ease-in-out infinite alternate;
+}
+.pulse-dot {
+  animation: pulse-dot 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trace-path,
+  .pulse-dot {
+    animation: none;
+  }
+}
+[data-reduced-motion="true"] .trace-path,
+[data-reduced-motion="true"] .pulse-dot {
+  animation: none !important;
+}
+
+/* Projector: lock the stage, no scrolling */
+.projector-stage {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+::selection {
+  background: rgba(34, 230, 255, 0.35);
+}

@@ -1,0 +1,400 @@
+/// Defines the persistent PostgreSQL data model used by the API through Prisma.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Batch {
+  id                    String        @id @default(cuid())
+  batchCode             String        @unique @map("batch_code")
+  trainingName          String        @map("training_name")
+  trainingType          String        @map("training_type")
+  startDate             DateTime?     @map("start_date") @db.Date
+  endDate               DateTime?     @map("end_date") @db.Date
+  scheduleType          String?       @map("schedule_type")
+  customDates           String?       @map("custom_dates")
+  assessmentDates       String?       @map("assessment_dates")
+  timings               String?
+  status                String
+  assessmentScoreDeadline DateTime?   @map("assessment_score_deadline")
+  trainerType           String?       @map("trainer_type")
+  trainerName           String?       @map("trainer_name")
+  trainerEmail          String?       @map("trainer_email")
+  assignedTrainers      Json?         @map("assigned_trainers")
+  trainerEmpId          String?       @map("trainer_emp_id")
+  trainerUnitOrCompetency String?     @map("trainer_unit_or_competency")
+  trainerPhone          String?       @map("trainer_phone")
+  trainerSpecialization String?       @map("trainer_specialization")
+  meetingPlatform       String?       @map("meeting_platform")
+  batchType             String?       @map("batch_type")
+  coordinatorSpoc       String?       @map("coordinator_spoc")
+  meetingLink           String?       @map("meeting_link")
+  createdAt             DateTime      @default(now()) @map("created_at")
+  updatedAt             DateTime      @updatedAt @map("updated_at")
+  participants          Participant[]
+  logs                  Log[]
+  notifications         Notification[]
+  assessments           Assessment[]
+  feedbackRuns          FeedbackRun[]
+  attendanceSessions    AttendanceSession[]
+  attendanceVersions    AttendanceVersion[]
+  attendanceSummaries   AttendanceSummary[]
+  aiInsights            AiInsight[]
+
+  @@map("batches")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  role      String
+  status    String   @default("Active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([role])
+  @@map("users")
+}
+
+model Participant {
+  id              String   @id
+  batchId         String   @map("batch_id")
+  participantType String   @map("participant_type")
+  empId           String?  @map("emp_id")
+  name            String
+  email           String?
+  supersetId      String?  @map("superset_id")
+  collegeName     String?  @map("college_name")
+  mobileNumber    String?  @map("mobile_number")
+  isOnboarded     Boolean  @default(false) @map("is_onboarded")
+  onboardingStatus String  @default("Pending") @map("onboarding_status")
+  placementOfficerEmail String? @map("placement_officer_email")
+  isDiscontinued  Boolean  @default(false) @map("is_discontinued")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+  batch           Batch    @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  assessmentResults AssessmentResult[]
+  feedbackResponses FeedbackResponse[]
+  attendanceRecords AttendanceRecord[]
+
+  @@index([batchId])
+  @@index([email])
+  @@index([empId])
+  @@map("participants")
+}
+
+model Assessment {
+  id               String             @id
+  batchId          String             @map("batch_id")
+  name             String
+  type             String
+  date             DateTime?          @db.Date
+  cutoffScore      Int                @map("cutoff_score")
+  maxScore         Int                @map("max_score")
+  weightage        Int
+  uploadedFileName String?            @map("uploaded_file_name")
+  uploadedAt       DateTime?          @map("uploaded_at")
+  questionFileName String?            @map("question_file_name")
+  questionFileUploadedAt DateTime?    @map("question_file_uploaded_at")
+  createdAt        DateTime           @default(now()) @map("created_at")
+  updatedAt        DateTime           @updatedAt @map("updated_at")
+  batch            Batch              @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  results          AssessmentResult[]
+  evidenceFiles    AssessmentEvidence[]
+
+  @@index([batchId])
+  @@map("assessments")
+}
+
+model AssessmentResult {
+  id            String      @id @default(cuid())
+  assessmentId  String      @map("assessment_id")
+  participantId String?     @map("participant_id")
+  empId         String?     @map("emp_id")
+  supersetId    String?     @map("superset_id")
+  name          String
+  email         String?
+  scorePercent  Int         @map("score_percent")
+  comments      String?
+  cleared       Boolean
+  uploadedAt    DateTime    @default(now()) @map("uploaded_at")
+  assessment    Assessment  @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  participant   Participant? @relation(fields: [participantId], references: [id], onDelete: SetNull)
+
+  @@index([assessmentId])
+  @@index([participantId])
+  @@map("assessment_results")
+}
+
+model Log {
+  id        String   @id
+  batchId   String?  @map("batch_id")
+  batchCode String?  @map("batch_code")
+  action    String
+  category  String
+  channel   String?
+  event     String?
+  level     String
+  message   String
+  recipient String?
+  recipients Json?
+  status    String
+  type      String
+  createdAt DateTime @map("created_at")
+  batch     Batch?   @relation(fields: [batchId], references: [id], onDelete: SetNull)
+
+  @@index([batchId])
+  @@index([batchCode])
+  @@index([createdAt])
+  @@map("logs")
+}
+
+model AssessmentEvidence {
+  id           String     @id
+  assessmentId String     @map("assessment_id")
+  fileName     String     @map("file_name")
+  fileSize     Int?       @map("file_size")
+  uploadedAt   DateTime   @default(now()) @map("uploaded_at")
+  assessment   Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+
+  @@index([assessmentId])
+  @@map("assessment_evidence")
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  batchId   String?  @map("batch_id")
+  batchCode String?  @map("batch_code")
+  type      String
+  event     String
+  participantId String? @map("participant_id")
+  eventDate String? @map("event_date")
+  channel   String   @default("Email")
+  recipients Json
+  message   String
+  metadata  Json?
+  status    String   @default("Mock Sent")
+  createdAt DateTime @default(now()) @map("created_at")
+  batch     Batch?   @relation(fields: [batchId], references: [id], onDelete: SetNull)
+
+  @@index([batchId])
+  @@index([batchCode])
+  @@index([event])
+  @@index([participantId])
+  @@index([eventDate])
+  @@map("notifications")
+}
+
+model EmailLog {
+  id             String   @id @default(cuid())
+  notificationId String?  @map("notification_id")
+  batchId        String?  @map("batch_id")
+  batchCode      String?  @map("batch_code")
+  to             Json
+  cc             Json?
+  subject        String
+  body           String
+  event          String?
+  participantId  String?  @map("participant_id")
+  channel        String   @default("Email")
+  status         String   @default("Mock Sent")
+  provider       String   @default("mock")
+  messageId      String?  @map("message_id")
+  error          String?
+  metadata       Json?
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([notificationId])
+  @@index([batchCode])
+  @@map("email_logs")
+}
+
+model SystemSetting {
+  key       String   @id
+  value     Json
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("system_settings")
+}
+
+model TrainerProfile {
+  id                String   @id
+  name              String
+  email             String   @unique
+  empId             String?  @map("emp_id")
+  unitOrCompetency  String?  @map("unit_or_competency")
+  phone             String?
+  specialization    String?
+  status            String   @default("Active")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@map("trainer_profiles")
+}
+
+model PlacementOfficerMapping {
+  id                    String   @id @default(cuid())
+  collegeName           String   @unique @map("college_name")
+  placementOfficerEmail String   @map("placement_officer_email")
+  createdAt             DateTime @default(now()) @map("created_at")
+  updatedAt             DateTime @updatedAt @map("updated_at")
+
+  @@map("placement_officer_mappings")
+}
+
+model FeedbackRun {
+  id               String             @id @default(cuid())
+  batchId          String             @map("batch_id")
+  triggeredAt      DateTime?          @map("triggered_at")
+  startAt          DateTime?          @map("start_at")
+  endAt            DateTime?          @map("end_at")
+  closureDeadline  DateTime?          @map("closure_deadline")
+  closedAt         DateTime?          @map("closed_at")
+  feedbackLink     String?            @map("feedback_link")
+  eligibleParticipantIds Json?        @map("eligible_participant_ids")
+  reminderCounts   Json?              @map("reminder_counts")
+  deliverySummary  Json?              @map("delivery_summary")
+  uploadedFileName String?            @map("uploaded_file_name")
+  uploadedFileType String?            @map("uploaded_file_type")
+  extractedText    String?            @map("extracted_text") @db.Text
+  aiAnalysis       Json?              @map("ai_analysis")
+  uploadedAt       DateTime?          @map("uploaded_at")
+  summary          String?
+  createdAt        DateTime           @default(now()) @map("created_at")
+  updatedAt        DateTime           @updatedAt @map("updated_at")
+  batch            Batch              @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  responses        FeedbackResponse[]
+
+  @@index([batchId])
+  @@map("feedback_runs")
+}
+
+model FeedbackResponse {
+  id            String      @id
+  feedbackRunId String      @map("feedback_run_id")
+  participantId String?     @map("participant_id")
+  empId         String?     @map("emp_id")
+  supersetId    String?     @map("superset_id")
+  name          String?
+  email         String?
+  rating        Float?
+  comments      String?
+  topTakeaways  String?     @map("top_takeaways")
+  improvements  String?
+  courseImpact  String?     @map("course_impact")
+  assignmentUsefulness String? @map("assignment_usefulness")
+  demonstrationUsefulness String? @map("demonstration_usefulness")
+  trainerSupportFeedback String? @map("trainer_support_feedback")
+  technicalDiscussionUsefulness String? @map("technical_discussion_usefulness")
+  matched       Boolean     @default(false)
+  uploadedAt    DateTime    @default(now()) @map("uploaded_at")
+  feedbackRun   FeedbackRun @relation(fields: [feedbackRunId], references: [id], onDelete: Cascade)
+  participant   Participant? @relation(fields: [participantId], references: [id], onDelete: SetNull)
+
+  @@index([feedbackRunId])
+  @@index([participantId])
+  @@map("feedback_responses")
+}
+
+model AttendanceSession {
+  id                     String             @id @default(cuid())
+  batchId                String             @map("batch_id")
+  source                 String
+  sessionDate            String             @map("session_date")
+  trainingName           String?            @map("training_name")
+  minimumDurationMinutes Int                @default(0) @map("minimum_duration_minutes")
+  uploadedFileName       String?            @map("uploaded_file_name")
+  uploadedAt             DateTime           @default(now()) @map("uploaded_at")
+  createdBy              String?            @map("created_by")
+  batch                  Batch              @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  records                AttendanceRecord[]
+
+  @@unique([batchId, source, sessionDate])
+  @@index([batchId])
+  @@map("attendance_sessions")
+}
+
+model AttendanceRecord {
+  id                  String            @id @default(cuid())
+  attendanceSessionId String            @map("attendance_session_id")
+  participantId       String?           @map("participant_id")
+  sourceEmpId         String?           @map("source_emp_id")
+  sourceName          String?           @map("source_name")
+  sourceEmail         String?           @map("source_email")
+  durationMinutes     Int               @default(0) @map("duration_minutes")
+  firstJoin           String?           @map("first_join")
+  lastLeave           String?           @map("last_leave")
+  matched             Boolean           @default(false)
+  matchMethod         String?           @map("match_method")
+  reason              String?
+  rawPayload          Json?             @map("raw_payload")
+  attendanceSession   AttendanceSession @relation(fields: [attendanceSessionId], references: [id], onDelete: Cascade)
+  participant         Participant?      @relation(fields: [participantId], references: [id], onDelete: SetNull)
+
+  @@index([attendanceSessionId])
+  @@index([participantId])
+  @@map("attendance_records")
+}
+
+model AttendanceVersion {
+  id            String   @id @default(cuid())
+  batchId       String   @map("batch_id")
+  source        String
+  versionNumber Int      @map("version_number")
+  submittedBy   String?  @map("submitted_by")
+  submittedAt   DateTime @default(now()) @map("submitted_at")
+  isLate        Boolean  @default(false) @map("is_late")
+  recordCount   Int      @default(0) @map("record_count")
+  rawPayload    Json?    @map("raw_payload")
+  batch         Batch    @relation(fields: [batchId], references: [id], onDelete: Cascade)
+
+  @@index([batchId])
+  @@index([source])
+  @@map("attendance_versions")
+}
+
+model AttendanceSummary {
+  id                String   @id @default(cuid())
+  batchId           String   @map("batch_id")
+  source            String
+  totalParticipants Int      @default(0) @map("total_participants")
+  attended          Int      @default(0)
+  notAttended       Int      @default(0) @map("not_attended")
+  highRisk          Int      @default(0) @map("high_risk")
+  mediumRisk        Int      @default(0) @map("medium_risk")
+  lowRisk           Int      @default(0) @map("low_risk")
+  notCleared        Int      @default(0) @map("not_cleared")
+  pendingAssessment Int      @default(0) @map("pending_assessment")
+  unmatched         Int      @default(0)
+  summaryText       String?  @map("summary_text")
+  generatedAt       DateTime @default(now()) @map("generated_at")
+  batch             Batch    @relation(fields: [batchId], references: [id], onDelete: Cascade)
+
+  @@unique([batchId, source])
+  @@index([batchId])
+  @@map("attendance_summaries")
+}
+
+model AiInsight {
+  id          String   @id @default(cuid())
+  batchId     String   @map("batch_id")
+  insightType String   @map("insight_type")
+  inputHash   String   @map("input_hash")
+  summary     String
+  provider    String   @default("deterministic")
+  model       String   @default("rule-based-v1")
+  generatedAt DateTime @default(now()) @map("generated_at")
+  batch       Batch    @relation(fields: [batchId], references: [id], onDelete: Cascade)
+
+  @@unique([batchId, insightType, inputHash])
+  @@index([batchId])
+  @@index([inputHash])
+  @@map("ai_insights")
+}

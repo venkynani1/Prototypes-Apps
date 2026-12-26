@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fresher Job Radar</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2448d6">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Job Radar">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f3f5f8; --surface:#fff; --ink:#141b2b; --muted:#5b6578; --line:#dde2ea;
+  --accent:#2448d6; --accent-soft:#e6ecff; --fresh:#0a7a52; --fresh-soft:#dcf3e9; --warn:#9a5b00; --warn-soft:#fbefd9;
+  --plum:#7a2bb8; --plum-soft:#f1e6fb;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"IBM Plex Sans",ui-sans-serif,system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f141e; --surface:#171e2b; --ink:#e8ecf4; --muted:#9aa4b8; --line:#283246;
+  --accent:#7d9bff; --accent-soft:#1f2b4d; --fresh:#4fd39e; --fresh-soft:#143528; --warn:#f0b35a; --warn-soft:#3a2b14;
+  --plum:#d3a6ff; --plum-soft:#2e1f40; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-direction:column;gap:6px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(28px,6vw,40px);letter-spacing:-.02em;margin:0}
+h2{font-family:var(--display);font-weight:600;font-size:20px;margin:0}
+.sub{color:var(--muted);margin:0;max-width:70ch}
+.stamp{font-family:var(--mono);font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 14px}
+.stamp b{color:var(--ink);font-weight:500}
+.btn{font:600 13px var(--body);border-radius:7px;padding:7px 12px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.plum{background:var(--plum-soft);border-color:transparent;color:var(--plum)}
+@media (prefers-color-scheme:dark){.btn.primary{color:#0f141e}}
+.controls{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--line)}
+.search{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{font:500 13px var(--body);padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lbl{font-size:12px;color:var(--muted);margin-right:2px}
+select{font:500 13px var(--body);padding:5px 8px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.toggle{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--muted);cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.count{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.companies{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:14px}
+.co{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.co-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.co-name{font-family:var(--display);font-weight:600;font-size:18px}
+.co-type{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-left:8px}
+.co-portal{font-size:12.5px;color:var(--accent);text-decoration:none}
+.job{display:flex;flex-direction:column;gap:5px;padding-top:10px;border-top:1px dashed var(--line);min-width:0}
+.job:first-of-type{border-top:0;padding-top:0}
+.job.applied .role{text-decoration:line-through;color:var(--muted)}
+.role{font-weight:600;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:13px;color:var(--muted)}
+.meta .sal{color:var(--fresh);font-weight:500}
+.meta .sal.est{color:var(--muted);font-weight:400}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font:500 11.5px var(--mono);padding:2px 7px;border-radius:4px;background:var(--accent-soft);color:var(--accent)}
+.tag.new{background:var(--fresh-soft);color:var(--fresh)}
+.tag.agg{background:var(--warn-soft);color:var(--warn)}
+.tag.nt{background:var(--plum-soft);color:var(--plum)}
+.actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mini{font-size:12px;color:var(--muted);text-decoration:none}
+.mini:hover{color:var(--accent)}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:10px;padding:22px;color:var(--muted)}
+.shelf{display:flex;flex-direction:column;gap:10px}
+.shelf p{margin:0;color:var(--muted);font-size:13.5px}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:8px}
+.lk{display:flex;flex-direction:column;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 12px;text-decoration:none;color:var(--ink)}
+.lk span{font-size:12px;color:var(--muted)}
+.note{font-size:12.5px;color:var(--muted)}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 32px)}
+dialog::backdrop{background:rgba(10,14,24,.55)}
+.dlg{padding:18px;display:flex;flex-direction:column;gap:12px;overflow:auto;max-height:calc(100vh - 34px)}
+.dlg h3{font-family:var(--display);margin:0;font-size:20px}
+.score{font:600 28px var(--display)}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--fresh)}
+.kw{display:flex;flex-wrap:wrap;gap:5px}
+.kw span{font:500 12px var(--mono);padding:2px 7px;border-radius:4px}
+.kw .ok{background:var(--fresh-soft);color:var(--fresh)}
+.kw .no{background:var(--warn-soft);color:var(--warn)}
+.idea{background:var(--bg);border-radius:8px;padding:9px 12px;font-size:13.5px}
+.idea b{display:block}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.tabbtn{font:600 14px var(--body);padding:9px 14px;border:0;background:none;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabbtn[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.panel[hidden]{display:none!important}
+.panel{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:900px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:600 12px var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.03em;background:var(--bg);position:sticky;top:0}
+td input,td select,td textarea,.form input,.form select,.form textarea{font:inherit;font-size:13px;width:100%;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}
+td textarea{min-height:34px;resize:vertical}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:8px}
+.form label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+.form .wide{grid-column:1/-1}
+.form textarea{min-height:120px;font-family:var(--mono);font-size:12.5px}
+.st{font:600 11.5px var(--mono);padding:2px 7px;border-radius:4px;white-space:nowrap}
+.stats{display:flex;flex-wrap:wrap;gap:8px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:110px}
+.stat b{display:block;font:600 22px var(--display)}
+.stat span{font-size:12px;color:var(--muted)}
+details summary{cursor:pointer;font-weight:600}
+details ol{margin:6px 0;padding-left:20px;font-size:13.5px}
+.tag.match{font-weight:600}
+.tag.match.hi{background:var(--fresh-soft);color:var(--fresh)}
+.tag.match.mid{background:var(--accent-soft);color:var(--accent)}
+.tag.match.lo{background:var(--bg);color:var(--muted)}
+#srcHealth summary{font-weight:600;cursor:pointer}
+.okmsg{color:var(--fresh);font-size:13px}
+.errmsg{color:#c0392b;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="top">
+      <h1>Fresher Job Radar</h1>
+      <div class="row"><button class="btn primary" type="button" id="installBtn" hidden>📲 Install app</button><button class="btn plum" type="button" id="baseResume">⬇ Base resume</button></div>
+    </div>
+    <p class="sub">Jobs for 0–3 years of experience at software companies across India and remote. Filter by role type, company type, salary and city, get a resume tailored to each job, and track every application. Jobs refresh automatically at 06:57 and 18:57 IST.</p>
+    <div class="stamp" id="stamp"><span>Loading latest list…</span></div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tabbtn" role="tab" data-tab="jobs" aria-selected="true">Jobs</button>
+    <button class="tabbtn" role="tab" data-tab="tracker" aria-selected="false">Tracker <span id="trkCount"></span></button>
+    <button class="tabbtn" role="tab" data-tab="profile" aria-selected="false">Profile &amp; resume</button>
+  </nav>
+
+  <!-- JOBS -->
+  <section class="panel" id="tab-jobs">
+    <div class="controls">
+      <input class="search" id="q" type="search" placeholder="Search company, role, city or skill" autocomplete="off">
+      <div class="row" id="catRow"></div>
+      <div class="row" id="trackRow"></div>
+      <div class="row">
+        <span class="lbl">City</span>
+        <select id="city"><option value="all">All cities</option></select>
+        <span class="lbl">Company</span>
+        <select id="ctype"><option value="all">All types</option><option value="product">Product-based</option><option value="service">Service-based</option><option value="unknown">Not labelled</option></select>
+        <span class="lbl">Salary</span>
+        <select id="sal"><option value="0">Any</option><option value="3">₹3+ LPA</option><option value="6">₹6+ LPA</option><option value="10">₹10+ LPA</option><option value="15">₹15+ LPA</option></select>
+        <span class="lbl">Sort</span>
+        <select id="sort"><option value="company">Company A–Z</option><option value="new">Newest first</option><option value="salary">Salary high → low</option><option value="posted">Recently posted</option><option value="best">Best match for me</option></select>
+        <label class="toggle"><input type="checkbox" id="newOnly"> New only</label>
+        <label class="toggle"><input type="checkbox" id="hideApplied"> Hide applied</label>
+        <button class="btn" type="button" id="resetF">Reset filters</button>
+      </div>
+    </div>
+    <div class="row" style="justify-content:space-between"><h2>Open roles by company</h2><span class="count" id="count"></span></div>
+    <div class="companies" id="companies"><div class="empty">Loading…</div></div>
+    <p class="note"><span class="tag new">NEW</span> found in the latest refresh · <span class="tag agg">VIA LISTING</span> link goes to a job-listing site, confirm on the company's careers page · <span class="tag nt">NON-TECH</span> non-technical role · Salaries marked <i>est.</i> are typical fresher ranges for that company type, not the posting's figure. "Pan India" jobs show under every city.</p>
+    <details class="card" id="srcHealth"><summary>Data sources</summary></details>
+    <div class="shelf">
+      <h2>Trusted job boards · fresh searches</h2>
+      <p>LinkedIn, Naukri and others don't allow automatic collection, so these open pre-filtered searches (entry level, recent) in one tap.</p>
+      <div class="links" id="boards"></div>
+    </div>
+    <div class="shelf">
+      <h2>Official career portals</h2>
+      <div class="links" id="portals"></div>
+    </div>
+  </section>
+
+  <!-- TRACKER -->
+  <section class="panel" id="tab-tracker" hidden>
+    <div class="stats" id="trkStats"></div>
+    <div class="card" id="trkProgress" hidden></div>
+    <div class="row">
+      <button class="btn primary" type="button" id="trkAdd">＋ Add application</button>
+      <button class="btn" type="button" id="trkExport">⬇ Export Excel</button>
+      <button class="btn" type="button" id="trkIcs" title="Download all open follow-up dates as calendar events">📅 Follow-ups to calendar</button>
+      <label class="btn" style="cursor:pointer">⬆ Import Excel / CSV<input type="file" id="trkImport" accept=".xlsx,.xls,.csv" hidden></label>
+      <button class="btn plum" type="button" id="gmailBtn">✉ Check Gmail for updates</button>
+      <select id="trkFilter"><option value="all">All statuses</option></select>
+    </div>
+    <div id="gmailBox"></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Company</th><th>Role</th><th>Applied</th><th>Source</th><th style="width:170px">Status</th><th>Next step</th><th style="width:130px">Follow-up</th><th>Notes / email</th><th></th></tr></thead>
+      <tbody id="trkBody"></tbody>
+    </table></div>
+    <p class="note">Your tracker is saved in this browser. Export to Excel regularly as a backup, or to move it to another device (then Import there). "Mark applied" on any job adds it here automatically.</p>
+  </section>
+
+  <!-- PROFILE -->
+  <section class="panel" id="tab-profile" hidden>
+    <div class="card">
+      <h2>Your resume profile</h2>
+      <p class="sub" id="profWho"></p>
+      <div class="row">
+        <label class="btn primary" style="cursor:pointer">⬆ Upload LinkedIn profile PDF<input type="file" id="liPdf" accept="application/pdf" hidden></label>
+        <button class="btn" type="button" id="profEditBuiltin">Start from a blank form</button>
+        <label class="btn" style="cursor:pointer">⬆ Load profile file (.json)<input type="file" id="profImport" accept=".json,application/json" hidden></label>
+        <button class="btn" type="button" id="profExport">⬇ Save profile file (backup)</button>
+        <button class="btn plum" type="button" id="profDl">⬇ Download base resume</button>
+        <button class="btn" type="button" id="profReset">Delete my profile</button>
+      </div>
+      <details><summary>How to get your LinkedIn PDF</summary>
+        <ol><li>Open your LinkedIn profile on a computer (Me → View Profile).</li><li>Click <b>Resources</b> (or <b>More</b>) under your name → <b>Save to PDF</b>.</li><li>Upload that file here. It is read inside your browser and never uploaded anywhere.</li><li>Use "Save profile file" to keep a backup or move your profile to another device/browser.</li></ol>
+      </details>
+      <div id="profMsg"></div>
+    </div>
+    <div class="card" id="profEditor" hidden>
+      <h2>Review and edit</h2>
+      <p class="note">LinkedIn PDFs don't include projects and often lack bullet points, so add them here; they make the biggest difference to tailored resumes. Formats are shown in each box.</p>
+      <div class="form" id="profForm"></div>
+      <div class="row"><button class="btn primary" type="button" id="profSave">Save profile</button><button class="btn" type="button" id="profPreview">Preview resume</button></div>
+    </div>
+  </section>
+</div>
+
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="resume/resume-render.js"></script>
+<script src="resume/linkedin-parser.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
