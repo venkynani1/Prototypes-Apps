@@ -26,12 +26,14 @@ Prototype apps collected in one place. Each folder is a separate app with its ow
 | [shadow-hunt](games/shadow-hunt) | Location-based office team game | `18efe61` |
 | [Crazy-circuit-leaderboard-](games/Crazy-circuit-leaderboard-) | Live event leaderboard | `2d82564` |
 | [Cybersecurity](games/Cybersecurity) | Hexa Quest capture-the-flag contest | `4470f6c` |
+| [Cybersecurity-qr-registration](games/Cybersecurity-qr-registration) | Newer unmerged Hexa Quest version with QR registration | branch `qr-registration-memories` |
 
 ## Personal
 
 | App | What it is | Copied from commit |
 |---|---|---|
 | [Weekend-Hackathon-](personal/Weekend-Hackathon-) | TalentGuard retention-risk prototype | `f26c749` |
+| [Weekend-Hackathon-Venkatesh-branch](personal/Weekend-Hackathon-Venkatesh-branch) | Files from the unmerged Venkatesh branch | branch `Venkatesh` |
 | [Jobs-Dashboard-](personal/Jobs-Dashboard-) | Jobs dashboard (snapshot; the original repo refreshes itself daily) | `8c74a53` |
 | [wavelength-music-player](personal/wavelength-music-player) | Web music player | `dcd5d2c` |
 | [AI-Token-Optimization-Evaluation-Repo](personal/AI-Token-Optimization-Evaluation-Repo) | Prompt compression challenge | `2a7e3f0` |
